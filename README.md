@@ -11,7 +11,7 @@ The code might be far from optimal. To all Rust evangelists out there - sorry.
 |-----|--------|--------|
 | 1   | :star: | :star: |
 | 2   | :star: | :star: |
-| 3   | :star: |        |
+| 3   | :star: | :star: |
 | 4   |        |        |
 | 5   |        |        |
 | 6   |        |        |
