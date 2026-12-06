@@ -1,13 +1,21 @@
 use std::fs::read_to_string;
 
 fn main() {
-    // let part = std::env::args().nth(1).unwrap().parse::<i32>().unwrap();
+    let part = std::env::args().nth(1).unwrap().parse::<i32>().unwrap();
 
     let list = read_to_string("04/input.txt").expect("File read error");
+    let combined: String;
+
+    let barcodes: Vec<&str> = if part == 1 {
+        list.lines().collect()
+    } else {
+        combined = list.lines().collect::<Vec<_>>().join("");
+        vec![combined.as_str()]
+    };
 
     let mut total_instructions_needed = 0;
 
-    for barcode in list.lines() {
+    for barcode in barcodes {
         let trim_barcode = barcode.trim_matches('?');
 
         let mut instructions_needed = 1;
