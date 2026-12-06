@@ -7,15 +7,17 @@ The code might be far from optimal. To all Rust evangelists out there - sorry.
 
 ## Progress
 
-- [x] Day 01
-- [x] Day 02
-- [ ] Day 03
-- [ ] Day 04
-- [ ] Day 05
-- [ ] Day 06
-- [ ] Day 07
-- [ ] Day 08
-- [ ] Day 09
-- [ ] Day 10
-- [ ] Day 11
-- [ ] Day 12
+| Day | Part 1 | Part 2 |
+|-----|--------|--------|
+| 1   | :star: | :star: |
+| 2   | :star: | :star: |
+| 3   | :star: |        |
+| 4   |        |        |
+| 5   |        |        |
+| 6   |        |        |
+| 7   |        |        |
+| 8   |        |        |
+| 9   |        |        |
+| 10  |        |        |
+| 11  |        |        |
+| 12  |        |        |
