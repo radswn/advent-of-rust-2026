@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := 01
 
 RUSTC ?= rustc
+RUSTFMT ?= rustfmt
 
 days := 01 02 03 04 05 06 07 08 09 10 11 12
 selected_days := $(filter $(days),$(MAKECMDGOALS))
@@ -20,7 +21,7 @@ $(error Choose either part1 or part2 for each run)
 endif
 endif
 
-.PHONY: $(days) test input part1 part2
+.PHONY: $(days) test input part1 part2 fmt
 
 $(days): %: %/$(input_mode).txt %/main.rs
 	@set -eu; \
@@ -33,3 +34,6 @@ $(days): %: %/$(input_mode).txt %/main.rs
 	  ./day$@ $(part)
 
 test input part1 part2: $(run_days) ; @:
+
+fmt:
+	find . -path './.git' -prune -o -type f -name '*.rs' -exec $(RUSTFMT) --edition 2024 {} +
