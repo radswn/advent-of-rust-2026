@@ -4,7 +4,7 @@ use std::{
 };
 
 fn main() {
-    // let part = std::env::args().nth(1).unwrap().parse::<i32>().unwrap();
+    let part = std::env::args().nth(1).unwrap().parse::<i32>().unwrap();
 
     let buttons_line = read_to_string("05/input.txt").expect("File read error");
 
@@ -69,19 +69,38 @@ fn main() {
         combinations.push_back(("0".to_owned(), i, 0_u32));
     }
 
-    let presses_limit = 3;
+    if part == 1 {
+        let presses_limit = 3;
 
-    while let Some((number, new_instruction, n_presses)) = combinations.pop_front() {
-        if n_presses == presses_limit {
-            continue;
+        while let Some((number, new_instruction, n_presses)) = combinations.pop_front() {
+            if n_presses == presses_limit {
+                continue;
+            }
+
+            let new_result = result_cache
+                .entry((number.clone(), new_instruction))
+                .or_insert_with(|| microwave[new_instruction](&number));
+
+            for i in 0..buttons.len() {
+                combinations.push_back((new_result.clone(), i, n_presses + 1));
+            }
         }
+    } else {
+        let mut seen: HashSet<String> = HashSet::new();
 
-        let new_result = result_cache
-            .entry((number.clone(), new_instruction))
-            .or_insert_with(|| microwave[new_instruction](&number));
+        while let Some((number, new_instruction, _)) = combinations.pop_front() {
+            let new_result = microwave[new_instruction](&number);
 
-        for i in 0..buttons.len() {
-            combinations.push_back((new_result.clone(), i, n_presses + 1));
+            if *new_result == number || (*new_result).len() > 4 || seen.contains(&new_result) {
+                continue;
+            }
+
+            result_cache.insert((number.clone(), new_instruction), new_result.clone());
+            seen.insert(new_result.clone());
+
+            for i in 0..buttons.len() {
+                combinations.push_back((new_result.clone(), i, 0));
+            }
         }
     }
 
