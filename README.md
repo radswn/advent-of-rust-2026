@@ -13,7 +13,7 @@ The code might be far from optimal. To all Rust evangelists out there - sorry.
 | 2   | :star: | :star: |
 | 3   | :star: | :star: |
 | 4   | :star: | :star: |
-| 5   |        |        |
+| 5   | :star: | :star: |
 | 6   |        |        |
 | 7   |        |        |
 | 8   |        |        |
