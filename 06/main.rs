@@ -20,14 +20,10 @@ fn main() {
     }
 
     let mut outside_lights: HashSet<&str> = HashSet::new();
-    let mut soon_to_be_outside_lights: HashSet<&str> = HashSet::new();
 
     for (light, connections) in &light_grid {
         if connections.len() < 4 {
             outside_lights.insert(light);
-            for c in connections {
-                soon_to_be_outside_lights.insert(c);
-            }
         }
     }
 
