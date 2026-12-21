@@ -49,60 +49,128 @@ fn main() {
                 .copied()
                 .collect();
         }
-
         println!("{}", unseen.iter().next().expect("surely"));
     } else {
-        let arbitrary_corner: &str = light_grid
-            .iter()
-            .find_map(|(l, n)| if n.len() == 2 { Some(*l) } else { None })
-            .expect("there are 4 corners");
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        struct P {
+            x: i64,
+            y: i64,
+        }
 
-        let mut coords: HashMap<&str, (u32, u32)> = HashMap::new();
-
-        coords.insert(arbitrary_corner, (0, 0));
-
-        let mut current_node: &str = arbitrary_corner;
-        let mut column_idx: u32 = 1;
-
-        while let Some(right_neighbor) = light_grid
-            .get(current_node)
-            .expect("no neighbors??")
-            .iter()
-            .find_map(|n| {
-                if light_grid.get(n).expect("no neighbors??").len() < 4 && !coords.contains_key(n) {
-                    Some(*n)
-                } else {
-                    None
+        impl P {
+            fn sub(self, o: Self) -> Self {
+                Self {
+                    x: self.x - o.x,
+                    y: self.y - o.y,
                 }
-            })
-        {
-            coords.insert(right_neighbor, (0, column_idx));
-            column_idx += 1;
+            }
+            fn add(self, o: Self) -> Self {
+                Self {
+                    x: self.x + o.x,
+                    y: self.y + o.y,
+                }
+            }
+            fn rot(self) -> Self {
+                Self {
+                    x: -self.y,
+                    y: self.x,
+                }
+            }
+        }
 
-            if light_grid
-                .get(right_neighbor)
-                .expect("no neighbors??")
-                .len()
-                == 2
-            {
+        fn apply(g: u32, flip: bool, p: P) -> P {
+            let mut p = if flip { P { x: -p.x, y: p.y } } else { p };
+            for _ in 0..g {
+                p = p.rot();
+            }
+            p
+        }
+
+        let corner = *light_grid
+            .iter()
+            .find(|(_, n)| n.len() == 2)
+            .expect("no corner found")
+            .0;
+
+        let mut column = vec![corner];
+
+        loop {
+            let last = *column.last().unwrap();
+
+            let next = *light_grid[&last]
+                .iter()
+                .find(|&&n| !column.contains(&n) && light_grid[n].len() != 4)
+                .expect("edge reached");
+            column.push(next);
+
+            let reached_corner = light_grid[&next].len() == 2;
+            if reached_corner {
                 break;
             }
-            current_node = right_neighbor;
         }
 
-        let mut current_row: HashSet<&str> = HashSet::from(coords.keys().copied().collect::<HashSet<_>>());
-        let mut row_higher: HashSet<&str> = HashSet::new();
+        let mut coords: HashMap<&str, P> = HashMap::new();
 
-        for _ in 0..(current_row.len() - 1) {
-            for node in &current_row {
-                row_higher.extend(light_grid.get(node).expect("no neighbors??"));
+        for (row, light) in column.iter().enumerate() {
+            coords.insert(
+                *light,
+                P {
+                    x: 0,
+                    y: row as i64,
+                },
+            );
+        }
+
+        let mut x = 1;
+
+        loop {
+            let mut next_column = Vec::with_capacity(column.len());
+
+            for (row, light) in column.iter().enumerate() {
+                let Some(next) = light_grid[light]
+                    .iter()
+                    .copied()
+                    .find(|n| !coords.contains_key(n))
+                else {
+                    break;
+                };
+
+                coords.insert(
+                    next,
+                    P {
+                        x: x,
+                        y: row as i64,
+                    },
+                );
+                next_column.push(next);
             }
+            x += 1;
 
-            row_higher.retain(|n| !coords.contains_key(n));
-
+            if next_column.is_empty() {
+                break;
+            }
+            column = next_column;
         }
 
+        let anchor_labels = ["1", "2", "3"];
+        // let anchor_coords = [P { x: 11, y: 20 }, P { x: 10, y: 22 }, P { x: 12, y: 20 }];
+        // let target = "7"; // (12, 22)
 
-        println!("{coords:?}");
+        let anchor_coords = [P { x: 47, y: 30 }, P { x: 29, y: 59 }, P { x: 56, y: 35 }];
+        let target = "2026";
+
+        let mine_coords: Vec<P> = anchor_labels.iter().map(|n| coords[n]).collect();
+        let a0 = mine_coords[0];
+
+        'fit: for g in 0..4u32 {
+            for flip in [true, false] {
+                let t = |p: P| apply(g, flip, p.sub(a0)).add(anchor_coords[0]);
+
+                if t(mine_coords[1]) == anchor_coords[1] && t(mine_coords[2]) == anchor_coords[2] {
+                    println!("{:?}", t(coords[target]));
+                    break 'fit;
+                }
+            }
+        }
     }
 }
